@@ -1,5 +1,229 @@
 # Changelog
 
+## v0.4.2 (2026-10-24)
+
+### Public update summary
+
+```json
+{
+  "ja": [
+    "Windows Explorerとアプリ内のサムネイルを改善し、使用中に登録が変更された場合の復旧とエラー表示を追加しました。",
+    "ファイル・材質・テクスチャ一覧の表示を保持し、ビュー設定パネルの切り離し、UVチェッカー、HDRI背景を追加しました。Wキーでワイヤーフレームを切り替えられます。",
+    "USD、EXR、Meshopt圧縮GLBの読み込みを改善しました。MMDローダーを0.8.5へ更新し、IK・付与回転とシーク時の動作を改善しました。",
+    "Windows x64向けの無料安定版です。HumanFemaleの読み込みとchameleonのテクスチャ表示には未解決の問題があります。β版トークンを削除すると安定版の更新を確認できます。"
+  ],
+  "en": [
+    "Improve Windows Explorer and in-app thumbnails, recover registration changes during a session, and report registration failures.",
+    "Retain file, material, and texture list views, and add detachable viewport settings panels, a UV checker, and HDRI backgrounds. Toggle wireframe with W.",
+    "Improve USD, EXR, and Meshopt-compressed GLB loading. Update the MMD loader to 0.8.5 with improvements to IK, append rotation, and seeking.",
+    "This free stable release targets Windows x64. HumanFemale loading and chameleon texture display have unresolved issues. Remove the beta token to check for stable updates."
+  ]
+}
+```
+
+### Files and thumbnails
+
+- Add Windows Explorer thumbnails independently of default application settings, with installation-owned registration and cleanup.
+- Recover registration changes before thumbnail generation and saving, recognize differently formatted paths from the same checkout, and surface unresolved registration failures.
+- Retain list/grid modes for the Files, Materials, and Textures tabs and cache thumbnails across folder navigation.
+- Preview additional image formats and replace the current asset on ordinary drops while retaining explicit new-tab actions.
+
+### Viewing and formats
+
+- Add a UV checker, HDRI environment presets, and inspection of USD material libraries without geometry.
+- Open viewport settings on click, detach panels by their handles, and keep dropdowns from changing panel layouts.
+- Toggle wireframe with W; remove Z display-mode cycling. Fly-camera navigation retains W for forward movement.
+- Improve static USD blend shapes, rigid skin bindings, sparse and long transform animations, texture transforms, opacity textures, and alpha cutoffs.
+- Fix DWA-compressed EXR and Meshopt-compressed GLB decoding. Exclude generated USD textures from thumbnail dependencies.
+- Update `@yohawing/three-mmd-loader` from 0.8.4 to 0.8.5, including mmd-anim 0.5.3 improvements to IK and append rotation and IK-history reset on seeking, pose reset, and motion changes.
+- Improve camera framing and defer unused loader chunks during startup; update ufbx and rustls.
+
+### Known limitations
+
+- HumanFemale loading failures and the reported chameleon texture/variant issue remain open pending native re-verification with the original assets.
+- Explorer thumbnails do not establish support for every feature of a model.
+- Windows artifacts intentionally omit Authenticode and may show an unknown-publisher or SmartScreen warning. macOS distribution remains postponed.
+- Removing a beta token changes the update channel but does not itself change the installed version.
+
+### Distribution verification
+
+#### Windows signing and SmartScreen
+
+- Status: not verified
+- Details: Authenticode is intentionally omitted. Clean-environment SmartScreen behavior has not been verified for this candidate.
+
+#### macOS codesign, notarization, and Gatekeeper
+
+- Status: not verified
+- Details: This release targets Windows x64 only; no macOS artifact or signing validation is included.
+
+#### GitHub Release install and updater roundtrip
+
+- Status: not verified
+- Details: The candidate installer, updater signature, public feed, installation, restart, and settings retention require verification against this release. Previous release results do not verify this candidate.
+
+## v0.4.2-beta.3 (2026-10-22)
+
+### Public update summary
+
+```json
+{
+  "ja": [
+    "ビュー内の設定メニューをクリックで開く操作に統一し、上端のハンドルをドラッグして切り離せるようにしました。",
+    "選択肢を開いても設定パネルのレイアウトが変わらないようにし、ツールチップと照明・グリッドの表示を整理しました。",
+    "USD変換で生成されるテクスチャをサムネイルの依存情報から除外しました。",
+    "Windows x64向けの支援版βです。有効なβ版トークンが必要です。HumanFemaleとchameleonの既知問題は、対象原本での再検証が完了していません。"
+  ],
+  "en": [
+    "Open viewport settings menus by clicking their icons, and detach panels by dragging the handle along the top edge.",
+    "Keep panel layouts stable when opening dropdown choices, restore toolbar tooltips, and simplify lighting and grid labels.",
+    "Exclude textures generated during USD conversion from thumbnail dependency metadata.",
+    "This supporter beta targets Windows x64 and requires a valid beta token. Known HumanFemale and chameleon issues have not yet been re-verified with the original assets."
+  ]
+}
+```
+
+### Viewport controls and thumbnails
+
+- Open settings panels on click and keep them open on repeated trigger activation.
+- Detach and reposition panels by dragging their top handle; close detached panels with the close button.
+- Float dropdown choices outside the panel layout while retaining readable labels and trigger widths.
+- Restore toolbar hover tooltips and remove redundant lighting and grid notes and the HDRI source button.
+- Exclude generated USD textures from thumbnail dependencies.
+
+### Known limitations
+
+- HumanFemale loading failures and the reported chameleon texture/variant issue remain open pending native re-verification with the original assets.
+- Windows artifacts intentionally omit Authenticode and may show an unknown-publisher or SmartScreen warning. macOS distribution remains postponed.
+
+### Distribution verification
+
+#### Windows signing and SmartScreen
+
+- Status: not verified
+- Details: Authenticode is intentionally omitted. Clean-environment SmartScreen behavior has not been verified for this beta.
+
+#### macOS codesign, notarization, and Gatekeeper
+
+- Status: not verified
+- Details: This beta targets Windows x64 only; no macOS artifact or signing validation is included.
+
+#### GitHub Release install and updater roundtrip
+
+- Status: not verified
+- Details: The candidate installer, updater signature, supporter feed, installation, restart, and settings retention require verification against this release. Previous beta results do not verify this candidate.
+
+
+## v0.4.2-beta.2 (2026-10-20)
+
+### Public update summary
+
+```json
+{
+  "ja": [
+    "ファイル・テクスチャ一覧のリスト／グリッド表示とサムネイルを改善し、ファイル・マテリアル・テクスチャの各サイドバータブの表示方法を再起動後も保持します。",
+    "Windowsのサムネイル表示を既定のアプリ設定から独立させ、画像プレビューとEXR・Meshopt圧縮GLBの読み込みを改善しました。",
+    "通常のドロップで現在のアセットを置き換えるよう修正し、USDのテクスチャ変換、不透明度テクスチャ、アルファカットオフの処理を改善しました。",
+    "Windows x64向けの支援版βです。有効なβ版トークンが必要です。HumanFemaleとchameleonの既知問題は、対象原本での再検証が完了していません。"
+  ],
+  "en": [
+    "Improve list/grid views and thumbnails for files and textures, and retain the view mode of each Files, Materials, and Textures sidebar tab across restarts.",
+    "Enable Windows thumbnails independently of default application settings, and improve image previews, EXR decoding, and Meshopt-compressed GLB loading.",
+    "Replace the current asset on ordinary drops and improve USD texture transforms, opacity textures, and alpha cutoffs.",
+    "This supporter beta targets Windows x64 and requires a valid beta token. Known HumanFemale and chameleon issues have not yet been re-verified with the original assets."
+  ]
+}
+```
+
+### Files and thumbnails
+
+- Share compact list/grid views across asset lists and retain view modes for the Files, Materials, and Textures sidebar tabs across restarts.
+- Keep file thumbnails while navigating folders and use the Windows persistent thumbnail cache.
+- Register Explorer thumbnails independently of default file applications and guard against stale Windows UserChoice entries.
+- Preview ordinary image sources in the file browser and improve additional image-format handling.
+- Replace the current asset on ordinary drops; retain explicit new-tab drop behavior.
+
+### Viewing and formats
+
+- Decode Meshopt-compressed GLB files in both the viewer and model worker.
+- Fix DWA-compressed EXR decoding and preserve diagnostic paths.
+- Convert USD texture transforms for flipped V coordinates and read opacity textures and alpha cutoffs.
+
+### Known limitations
+
+- HumanFemale loading failures and the reported chameleon texture/variant issue remain open pending native re-verification with the original assets. These USD changes do not establish acceptance of either full case.
+- Windows artifacts intentionally omit Authenticode and may show an unknown-publisher or SmartScreen warning. macOS distribution remains postponed.
+
+### Distribution verification
+
+#### Windows signing and SmartScreen
+
+- Status: not verified
+- Details: Authenticode is intentionally omitted. Clean-environment SmartScreen behavior has not been verified for this beta.
+
+#### macOS codesign, notarization, and Gatekeeper
+
+- Status: not verified
+- Details: This beta targets Windows x64 only; no macOS artifact or signing validation is included.
+
+#### GitHub Release install and updater roundtrip
+
+- Status: not verified
+- Details: The candidate installer, updater signature, supporter feed, installation, restart, and settings retention require verification against this release. Previous beta results do not verify this candidate.
+
+## v0.4.2-beta.1 (2026-10-07)
+
+### Public update summary
+
+```json
+{
+  "ja": [
+    "Windows Explorerでyw-look対応モデルのサムネイルを表示できるようにしました。アプリ内ではUVチェッカー、HDRI背景、材質ライブラリの確認を追加しました。",
+    "USDの静的ブレンドシェイプ、rigid skin binding、長い・疎なtransformアニメーションの処理を改善しました。",
+    "ビューとファイル一覧の操作、カメラのフィット、起動時の読み込み、同梱ライブラリを更新しました。",
+    "Windows x64向けの支援版βです。有効なβ版トークンが必要です。HumanFemaleの一部ファイルは読み込めず、chameleonのテクスチャ表示には未解決の問題があります。"
+  ],
+  "en": [
+    "Show thumbnails for yw-look model formats in Windows Explorer. Add a UV checker, HDRI backgrounds, and material-library inspection in the app.",
+    "Improve handling of static USD blend shapes, rigid skin bindings, and long or sparse transform animations.",
+    "Refine viewport and file-list controls, camera framing, startup loading, and bundled libraries.",
+    "This supporter beta targets Windows x64 and requires a valid beta token. Some HumanFemale files still fail to open, and chameleon textures have an unresolved display issue."
+  ]
+}
+```
+
+### Viewing and formats
+
+- Add cached viewport thumbnails for yw-look model formats in Windows Explorer, with installation-owned registration and cleanup.
+- Add a UV checker, bundled HDRI environment presets, and inspection of USD material libraries without geometry.
+- Support static USD blend shapes and rigid skin bindings. Preserve constant and sparse USD transform samples and bound long animation tracks by their composed ranges.
+- Improve viewport controls, file inspection, and camera-aware model framing. Defer unused loader chunks during startup.
+- Update ufbx and rustls, including decoder hardening and TLS validation fixes.
+
+### Known limitations
+
+- Some original files under HumanFemale still fail to open. The failing entry points and cause have not yet been isolated; earlier success with one sample does not cover the whole set.
+- Textures are missing in `chameleon_anim_mtl_variant.usdz` in the reported case. Initial display and Green/Blue variant switching still need correction and native re-verification.
+- Explorer thumbnails are scoped to formats registered by yw-look. A thumbnail does not prove that every model feature or texture will render correctly in the app.
+- Windows artifacts intentionally omit Authenticode and may show an unknown-publisher or SmartScreen warning. macOS distribution remains postponed.
+
+### Distribution verification
+
+#### Windows signing and SmartScreen
+
+- Status: not verified
+- Details: Authenticode is intentionally omitted. Clean-environment SmartScreen behavior has not been verified for this beta.
+
+#### macOS codesign, notarization, and Gatekeeper
+
+- Status: not verified
+- Details: This beta targets Windows x64 only; no macOS artifact or signing validation is included.
+
+#### GitHub Release install and updater roundtrip
+
+- Status: not verified
+- Details: This entry prepares a beta candidate. The candidate installer, updater signature, supporter feed, actual installation, restart, and settings retention must be checked against the published release. Previous beta results do not verify this candidate.
+
 ## v0.4.1 (2026-10-05)
 
 ### Public update summary
