@@ -1,5 +1,346 @@
 # Changelog
 
+## v0.5.0 (2026-12-07)
+
+### Public update summary
+
+```json
+{
+  "ja": [
+    "WindowsでUSDを新しいGPU描画エンジンで表示します。大きなシーンの読み込みと操作が速くなり、材質、発光テクスチャ、サブディビジョン、スキン・ブレンドシェイプ、カメラとライトのアニメーションの表示が改善しました。DirectX 12が使えない環境では従来の表示に自動で切り替わります。",
+    "タイムラインへ音声をドロップして、アニメーションと同期再生できます。ループ範囲の編集、数値入力、ショートカットも追加しました。",
+    "照明プリセットを「デフォルト」「スタジオ」「屋外」「なし」に整理しました。選択したオブジェクトを輪郭線で示し、タブを切り替えても開いているシーンを保持します。F5とCtrl+Rで開いているファイルを読み直せます。",
+    "USDの材質・モーフ・メタデータ表示、FBXのシェイプキー、IFCの読み込み、MMDのカメラフィットを改善しました。Windows x64向けの無料安定版です。β版トークンを削除すると安定版の更新を確認できます。"
+  ],
+  "en": [
+    "USD files on Windows now open in a new GPU renderer: faster loading and navigation for large scenes, and better materials, emissive textures, subdivision surfaces, skinned and blend-shape animation, and animated cameras and lights. Without DirectX 12, the viewer switches to the previous renderer automatically.",
+    "Drop audio onto the timeline and play it in sync with animation, with loop-range editing, numeric input, and shortcuts.",
+    "Lighting presets are simplified to Default, Studio, Outdoor, and None. Selected objects are outlined, open tabs keep their scenes, and F5 or Ctrl+R reloads the current file.",
+    "Improve USD materials, morphs, and metadata, FBX shape keys, IFC loading, and MMD camera framing. This free stable release targets Windows x64. Remove the beta token to check for stable updates."
+  ]
+}
+```
+
+This stable release collects v0.4.3-beta.1 through v0.5.0-beta.3. Changes since v0.5.0-beta.3 are listed last.
+
+### Rendering
+
+- Render USD on Windows with a new wgpu-based renderer, chosen automatically. Files or features it cannot show fall back to the WebGL viewport silently, and GPU adapter, device, frame, or render-thread failures fall back without crashing.
+- Retain USD composition between edits and reuse unchanged GPU resources for variant switches, payload changes, and reloads.
+- Render UsdPreviewSurface materials including RGB specular, emissive textures, second-UV PBR maps, opacity, and displayColor fallbacks; render subdivision surfaces, fixed-topology point samples, skinning and blend shapes on the GPU, and authored camera, distant-light, and SphereLight tracks.
+- Draw USD meshes as their control cages by default, matching usdview, and draw wireframes on GPU-deformed meshes.
+- Decode USD textures at full size up to the GPU's maximum texture size instead of failing above 8192 px.
+- Make the lighting presets exclusive: Default, Studio, Outdoor, and None. Saved Neutral settings migrate to Default.
+- Unify WebGL rendering through the MSAA composer and remove FXAA. Release render targets and WebGL contexts when viewports close.
+
+### Viewing and inspection
+
+- Replace selection tint with visible and hidden-edge outlines for supported geometry; IFC keeps its selection color. Clicking a GeomSubset selects its parent mesh.
+- Add GPU selection, focus, Outliner visibility, the UV checker and overlay, UV channel switching, texture inspection, and skeleton, camera, and light helpers to the new renderer.
+- Retain open scenes when switching tabs, and share and persist view preferences across tabs.
+- F5 and Ctrl+R reload the current file. Show USD list-operation metadata in the prim inspector.
+- Scale bone helpers to the model dimensions, improve grid and depth handling, and keep the HUD clear of the timeline. Diagnostics show the renderer, graphics API, draw calls, GPU resources, and frame rate.
+- Register Explorer thumbnails for files shown in the new renderer.
+
+### Timeline and playback
+
+- Add audio drops, including in an empty viewer, and synchronize audio with animation playback.
+- Support audio placement before frame zero, loop-range editing, shared numeric controls, and timeline shortcuts.
+- Keep manual morph overrides during playback and seeking.
+
+### Formats and reliability
+
+- Update the OpenUSD reader to 0.9.0 and three-mmd-loader to 0.9.1.
+- Improve USD collection material bindings, MaterialX graph approximation, RealityKit unlit materials, opacity, binary USDZ root detection, and retained blend shapes.
+- Suppress generic USD skeleton and animation-range warnings.
+- Fix FBX shape keys on material-split meshes, the IFC Fragments WASM filename, and IFC wireframe geometry retention.
+- Improve MMD camera framing and CLI screenshot framing for rotated models.
+- Resolve Windows file shortcuts before routing dropped assets, and quit with a logged reason when the main window cannot be created.
+
+### Changes since v0.5.0-beta.3
+
+- Add `--ui-scale` and `--window-size` command-line options for rendering the UI at a fixed scale.
+- Stop showing the "previous session ended unexpectedly" banner in a second window while the first one is still running.
+
+### Known limitations
+
+- The new renderer requires DirectX 12; without it, USD is shown in the WebGL viewport.
+- USD spline-authored transform animation is not played; such files open in their static pose.
+- MaterialX surfaces use the existing approximation; generated MaterialX shading is not included.
+- Windows artifacts intentionally omit Authenticode and may show an unknown-publisher or SmartScreen warning. macOS distribution remains postponed.
+- Removing a beta token changes the update channel but does not itself change the installed version.
+
+### Distribution verification
+
+#### Windows signing and SmartScreen
+
+- Status: not verified
+- Details: Authenticode is intentionally omitted. Clean-environment SmartScreen behavior has not been verified for this candidate.
+
+#### macOS codesign, notarization, and Gatekeeper
+
+- Status: not verified
+- Details: This release targets Windows x64 only; no macOS artifact or signing validation is included.
+
+#### GitHub Release install and updater roundtrip
+
+- Status: not verified
+- Details: The candidate installer, updater signature, public feed, installation, restart, and settings retention require verification against this release. Previous release results do not verify this candidate.
+
+## v0.5.0-beta.3 (2026-12-04)
+
+### Public update summary
+
+```json
+{
+  "ja": [
+    "USDの発光（emissive）テクスチャを表示します。ライティングを焼き込んだモデルが黒く表示される問題を修正しました。",
+    "USDのテクスチャをGPUの上限まで元の解像度で表示します。8192pxを超えるテクスチャがあると読み込みに失敗する問題も修正しました。",
+    "ビューポートでGeomSubsetをクリックすると、親のメッシュを選択します。",
+    "表示方式を切り替えた状態でタブを行き来すると、表示が崩れることがある問題を修正しました。診断欄にレンダラーとグラフィックスAPIを表示します。"
+  ],
+  "en": [
+    "USD emissive textures are now shown, so models with baked lighting no longer render black.",
+    "USD textures keep their full resolution up to the GPU limit, and textures wider than 8192 px no longer make the file fail to load.",
+    "Clicking a GeomSubset in the viewport selects its parent mesh.",
+    "Fixed broken rendering when switching tabs with a non-default display mode. Diagnostics show the renderer together with its graphics API."
+  ]
+}
+```
+
+### Rendering
+
+- Read USD `emissiveColor` texture connections, including the `st1` primvar, for both renderers.
+- Decode USD textures at full size up to 16384 px and shrink them only when they exceed the GPU's maximum texture size, instead of failing the stage above 8192 px.
+- Keep display-mode materials registered when a scene is parked for a tab switch, which fixes a wgpu validation error and the fallback that followed.
+
+### Viewing and inspection
+
+- Select the parent Mesh when a GeomSubset is clicked in the viewport. Subsets remain selectable from the Outliner.
+- Show the renderer as "Native (wgpu - <API>)" in Resources, with the GPU adapter name in a tooltip.
+
+### Formats and reliability
+
+- Keep the playback keyboard shortcuts attached while playing instead of rebinding them every frame.
+
+### Known limitations
+
+- Distribution is limited to Windows x64. The existing USD spline animation and MaterialX preview limitations still apply.
+
+### Distribution verification
+
+#### Windows signing and SmartScreen
+
+- Status: not verified
+- Details: Authenticode is intentionally omitted. Clean-environment SmartScreen behavior has not been verified for this candidate.
+
+#### macOS codesign, notarization, and Gatekeeper
+
+- Status: not verified
+- Details: This beta targets Windows x64 only; no macOS artifact or signing validation is included.
+
+#### GitHub Release install and updater roundtrip
+
+- Status: not verified
+- Details: Candidate installer, updater signature, supporter feed, installation, restart, and settings retention require verification against this release. Previous release results do not verify this candidate.
+
+## v0.5.0-beta.2 (2026-12-01)
+
+### Public update summary
+
+```json
+{
+  "ja": [
+    "照明プリセットを「デフォルト」「スタジオ」「屋外」「なし」に整理しました。デフォルトでも金属や光沢のある材質が自然に見えます。",
+    "USDのメッシュをusdviewの既定と同じく細分割せずに表示します。スキンやブレンドシェイプで変形するメッシュのワイヤーフレームも変形に追従し、スケルトンやアニメーションがあるだけで出ていた警告をなくしました。",
+    "タブを切り替えても開いているシーンを保持し、再読み込みを減らしました。",
+    "モデルの単位に合わせたボーンの太さ、グリッドとHUDの表示を改善しました。診断欄で使用中のグラフィックスAPIを確認できます。"
+  ],
+  "en": [
+    "Lighting presets are simplified to Default, Studio, Outdoor, and None. Default adds soft room reflections, so metallic and glossy materials look natural.",
+    "USD meshes are shown without subdivision, matching usdview's default. Wireframes follow skinned and blend-shape deformation, and USD skeletons and animations no longer trigger warnings just by being present.",
+    "Open tabs keep their scenes, so switching tabs reloads less often.",
+    "Bone sizing follows the model's units, and the grid and HUD display have been improved. Diagnostics show the active graphics API."
+  ]
+}
+```
+
+### Rendering
+
+- Make the lighting presets exclusive: Default, Studio, Outdoor, and None. Default lights with a key light and a neutral room environment that is never shown as the background, and HDRI presets no longer stack on the fixed lights. Saved Neutral settings migrate to Default.
+- Draw USD meshes as their control cages by default, matching usdview, instead of refining meshes without an authored subdivision scheme. Remove the control-cage warning.
+- Draw wireframes on GPU-deformed USD meshes.
+
+### Viewing and inspection
+
+- Retain open scenes when switching tabs and hide the previous scene while a new tab loads.
+- Scale bone helpers to the model dimensions, improve grid and depth handling, and keep the HUD clear of the timeline.
+- Show the active graphics API and expand resource diagnostics by default.
+
+### Formats and reliability
+
+- Suppress generic USD skeleton and animation-range warnings.
+- Update three-mmd-loader to 0.9.1.
+
+### Known limitations
+
+- Distribution is limited to Windows x64. The existing USD spline animation and MaterialX preview limitations still apply.
+
+### Distribution verification
+
+#### Windows signing and SmartScreen
+
+- Status: not verified
+- Details: Authenticode is intentionally omitted. Clean-environment SmartScreen behavior has not been verified for this candidate.
+
+#### macOS codesign, notarization, and Gatekeeper
+
+- Status: not verified
+- Details: This beta targets Windows x64 only; no macOS artifact or signing validation is included.
+
+#### GitHub Release install and updater roundtrip
+
+- Status: not verified
+- Details: Candidate installer, updater signature, supporter feed, installation, restart, and settings retention require verification against this release. Previous release results do not verify this candidate.
+
+## v0.5.0-beta.1 (2026-11-26)
+
+### Public update summary
+
+```json
+{
+  "ja": [
+    "WindowsでUSDを新しいGPU描画エンジンで表示するようになりました。大きなシーンの読み込みと操作が速くなり、材質、サブディビジョン、スキン・ブレンドシェイプのアニメーション、カメラとライトのアニメーション、SphereLightの表示が改善しました。",
+    "選択と輪郭、フォーカス、表示・非表示、UVチェッカーとUVオーバーレイ、UVチャンネル切替、テクスチャ表示、ボーンとシーンのカメラ・ライト表示を、新しい描画エンジンでも使えます。",
+    "F5とCtrl+Rで開いているファイルを読み直せるようになりました。USDのPrim詳細にメタデータを表示し、Explorerのサムネイル登録にも対応しました。",
+    "Windows x64向けのβ版です。DirectX 12が使えない環境やGPUの問題が起きたときは、従来の表示に自動で切り替わります。macOS版は配布しません。"
+  ],
+  "en": [
+    "USD files on Windows now open in a new GPU renderer: faster loading and navigation for large scenes, and better materials, subdivision surfaces, skinned and blend-shape animation, animated cameras and lights, and SphereLights.",
+    "Selection outlines, focus, visibility, the UV checker and overlay, UV channel switching, texture inspection, and skeleton, camera, and light helpers work with the new renderer.",
+    "F5 and Ctrl+R reload the current file. The USD prim inspector shows metadata, and files shown in the new renderer get Explorer thumbnails.",
+    "This beta targets Windows x64. Without DirectX 12, or when the GPU fails, the viewer falls back to the previous renderer automatically. No macOS build is distributed."
+  ]
+}
+```
+
+### Rendering
+
+- Render USD on Windows with a new wgpu-based renderer, chosen automatically. Files or features it cannot show fall back to the WebGL viewport silently, and GPU adapter, device, frame, or render-thread failures fall back without crashing.
+- Retain USD composition between edits and reuse unchanged GPU resources for variant switches, payload changes, and reloads.
+- Render UsdPreviewSurface materials including RGB specular, second-UV PBR maps, opacity, and displayColor fallbacks; render subdivision surfaces, fixed-topology point samples, skinning and blend shapes on the GPU, and authored camera, distant-light, and SphereLight tracks.
+- Allocate render targets only when needed and lose WebGL contexts when a viewport closes, so opening and closing files no longer accumulates GPU memory.
+
+### Viewing and inspection
+
+- Add GPU click selection, selection outlines, focus selected, Outliner visibility, the 3D UV checker, UV overlay, UV channel switching, texture inspection, and skeleton, joint label, camera, and light helpers to the new renderer.
+- F5 and Ctrl+R reload the current file instead of the page.
+- Show USD list-operation metadata in the prim inspector, and keep Home as frame-all on animated files.
+- Register Explorer thumbnails for files shown in the new renderer.
+- Report the renderer, draw calls, GPU resources, and frame rate in diagnostics.
+
+### Formats and reliability
+
+- Update the OpenUSD reader to 0.9.0 and anchor missing-asset probes at the arc's own layer; stop re-probing every reference against every layer.
+- Carry the UsdPreviewSurface specular workflow into WebGL, and keep opaque and translucent displayColor fallbacks apart.
+- Resolve Windows file shortcuts before routing dropped assets.
+- Quit with a logged reason instead of panicking when the main window cannot be created.
+
+### Known limitations
+
+- The new renderer requires DirectX 12; without it, USD is shown in the WebGL viewport.
+- USD spline-authored transform animation is not played; such files open in their static pose.
+- MaterialX surfaces use the existing approximation; generated MaterialX shading is not included in this build.
+- Windows artifacts intentionally omit Authenticode and may show an unknown-publisher or SmartScreen warning. macOS distribution remains postponed.
+
+### Distribution verification
+
+#### Windows signing and SmartScreen
+
+- Status: not verified
+- Details: Authenticode is intentionally omitted. Clean-environment SmartScreen behavior has not been verified for this candidate.
+
+#### macOS codesign, notarization, and Gatekeeper
+
+- Status: not verified
+- Details: This beta targets Windows x64 only; no macOS artifact or signing validation is included.
+
+#### GitHub Release install and updater roundtrip
+
+- Status: not verified
+- Details: Candidate installer, updater signature, supporter feed, installation, restart, and settings retention require verification against this release. Previous release results do not verify this candidate.
+
+## v0.4.3-beta.1 (2026-11-01)
+
+### Public update summary
+
+```json
+{
+  "ja": [
+    "タイムラインへ音声をドロップして、モデルのアニメーションと同期再生できるようになりました。音声の配置、ループ範囲、数値入力とショートカットも改善しました。",
+    "選択アウトライン、UVチェッカーとオーバーレイ、ビュー設定の保存、形式共通のシェイプキー操作を改善しました。",
+    "USDの材質・モーフ、FBXのシェイプキー、IFCの読み込みとワイヤーフレーム、MMDのカメラフィットを改善しました。",
+    "Windows x64向けのβ版です。USDの一部の表現と大きなモーフには制限があり、macOS版は配布しません。"
+  ],
+  "en": [
+    "Drop audio onto the timeline and play it in sync with model animation, with improved audio placement, loop ranges, numeric editing, and shortcuts.",
+    "Improve selection outlines, UV checker and overlay controls, saved view preferences, and shared shape-key controls across formats.",
+    "Improve USD materials and morphs, FBX shape keys, IFC loading and wireframes, and MMD camera framing.",
+    "This beta targets Windows x64. Some USD features and large morphs remain limited; no macOS build is distributed."
+  ]
+}
+```
+
+### Timeline and playback
+
+- Add audio drops, including in an empty viewer, and synchronize audio with animation playback.
+- Support audio placement before frame zero, loop-range editing, shared numeric controls, and timeline shortcuts.
+- Refine playback bounds and zoom limits, and hide loop overlays when looping is disabled.
+
+### Viewing and inspection
+
+- Unify viewport rendering through the MSAA composer and remove FXAA, preserving solid backgrounds with ambient occlusion and selection outlines.
+- Replace selection tint with visible and hidden-edge outlines for supported geometry; retain the IFC selection color.
+- Share view preferences across tabs and persist them, including the UV checker toggle.
+- Improve the labelled UV checker and large-mesh UV overlays, and share morph controls across formats.
+- Keep manual morph overrides during playback and seeking; show loading progress during USD variant reloads.
+- Improve USD panel layout, long names, layer hierarchy, and compact loading details.
+- Correct camera helper projections, add the B shortcut for skeleton bones, and improve MMD camera framing.
+
+### Formats and reliability
+
+- Improve USD collection material bindings, binding strength, MaterialX graph approximation, RealityKit unlit materials, opacity, and binary USDZ root detection.
+- Retain supported USD blend shapes as morph targets with sparse accessors and report extraction warnings.
+- Fix FBX shape keys on material-split meshes and their weights.
+- Fix the IFC Fragments WASM filename and wireframe geometry retention.
+- Recover missing development thumbnail providers and preserve them across updates.
+- Allow the supporter feed to serve stable releases and recognize content-identical beta merges during site publication.
+- Fix CLI screenshot framing so rotated models, including Z-up STL, fit inside the image.
+
+### Known limitations
+
+- USD in-between blend shapes use primary targets only in the retained-morph path; unsupported features produce diagnostics or reject extraction.
+- Models whose morph textures exceed WebGL limits are rejected. The original HumanFemale and chameleon assets still require candidate-specific native verification.
+- IFC retains its selection color instead of the visible/hidden-edge outline used by other supported geometry.
+- Windows artifacts intentionally omit Authenticode and may show an unknown-publisher or SmartScreen warning. macOS distribution remains postponed.
+
+### Distribution verification
+
+#### Windows signing and SmartScreen
+
+- Status: not verified
+- Details: Authenticode is intentionally omitted. Clean-environment SmartScreen behavior has not been verified for this candidate.
+
+#### macOS codesign, notarization, and Gatekeeper
+
+- Status: not verified
+- Details: This beta targets Windows x64 only; no macOS artifact or signing validation is included.
+
+#### GitHub Release install and updater roundtrip
+
+- Status: not verified
+- Details: Candidate installer, updater signature, supporter feed, installation, restart, and settings retention require verification against this release. Previous release results do not verify this candidate.
+
 ## v0.4.2 (2026-10-24)
 
 ### Public update summary
