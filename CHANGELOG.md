@@ -1,5 +1,50 @@
 # Changelog
 
+## v0.5.1 (2026-12-09)
+
+### Public update summary
+
+```json
+{
+  "ja": [
+    "タイムラインがファイルのフレームレートでフレームを数えるようになりました。これまでは全形式で30fps固定だったため、24fpsや60fpsのファイルではフレーム番号・コマ送り・ループ範囲がDCCと合いませんでした。USDは開始タイムコードから番号を振ります。"
+  ],
+  "en": [
+    "The timeline now counts frames at each file's own frame rate. It was fixed at 30 fps for every format, so frame numbers, frame stepping, and loop ranges did not match the DCC for 24 or 60 fps files. USD frames are numbered from the stage's start time code."
+  ]
+}
+```
+
+### Timeline and playback
+
+- Count timeline frames at the file's frame rate instead of a fixed 30 fps: USD `timeCodesPerSecond`, the FBX scene frame rate, BVH `Frame Time`, 30 for VMD, and the most common key interval for glTF and other formats, snapped to a standard rate. Frame numbers, ticks, frame stepping, loop bounds, and seeking follow that rate, and the fps label shows it.
+- Number USD frames in the new renderer from the stage's start time code, so a stage starting at 1001 shows frame 1001.
+- Use USD `framesPerSecond` when `timeCodesPerSecond` is not authored, as OpenUSD does, for both playback timing and the timeline.
+- Show the same frame rate in the Info tab as on the timeline.
+
+### Known limitations
+
+- The new renderer requires DirectX 12; without it, USD is shown in the WebGL viewport.
+- USD frames in the WebGL viewport are still numbered from zero.
+- Windows artifacts intentionally omit Authenticode and may show an unknown-publisher or SmartScreen warning. macOS distribution remains postponed.
+
+### Distribution verification
+
+#### Windows signing and SmartScreen
+
+- Status: not verified
+- Details: Authenticode is intentionally omitted. Clean-environment SmartScreen behavior has not been verified for this candidate.
+
+#### macOS codesign, notarization, and Gatekeeper
+
+- Status: not verified
+- Details: This release targets Windows x64 only; no macOS artifact or signing validation is included.
+
+#### GitHub Release install and updater roundtrip
+
+- Status: not verified
+- Details: The candidate installer, updater signature, public feed, installation, restart, and settings retention require verification against this release. Previous release results do not verify this candidate.
+
 ## v0.5.0 (2026-12-07)
 
 ### Public update summary
